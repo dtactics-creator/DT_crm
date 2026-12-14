@@ -8,6 +8,7 @@ import { TrendingUp, DollarSign, Target, Award, Users2, Users, Trophy, XCircle, 
 import PageHeader from '../components/layout/PageHeader';
 import { ChartCard, ChartTooltip, useChartColors } from '../components/charts/ChartKit';
 import Skeleton from '../components/ui/Skeleton';
+import HourlyTaskReports from '../components/reports/HourlyTaskReports';
 import { useReports } from '../hooks/useDashboard';
 import { useAuth } from '../contexts/AuthContext';
 import { formatCompact, formatCurrency, formatDate } from '../lib/utils';
@@ -23,6 +24,7 @@ const SUMMARY = (s: ReportData['summary']) => [
 ];
 
 export default function Reports() {
+  const [tab, setTab] = useState<'pipeline' | 'hourly'>('pipeline');
   const { data, isLoading } = useReports();
   const c = useChartColors();
 
@@ -30,7 +32,33 @@ export default function Reports() {
 
   return (
     <div className="p-5 sm:p-8 max-w-[1400px] mx-auto">
-      <PageHeader title="Reports" subtitle="Analytics across your leads pipeline and project delivery." />
+      <PageHeader title="Reports" subtitle="Analytics across your leads pipeline, project delivery, and hourly task tracking." />
+
+      <div className="flex items-center gap-2 mb-6 border-b border-app pb-3">
+        <button
+          type="button"
+          onClick={() => setTab('pipeline')}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
+            tab === 'pipeline' ? 'bg-brand-600 text-white shadow-sm' : 'bg-surface-2 text-muted-fg hover:text-base-fg'
+          }`}
+        >
+          Pipeline & Projects
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('hourly')}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
+            tab === 'hourly' ? 'bg-brand-600 text-white shadow-sm' : 'bg-surface-2 text-muted-fg hover:text-base-fg'
+          }`}
+        >
+          Hourly & Task Reports
+        </button>
+      </div>
+
+      {tab === 'hourly' ? (
+        <HourlyTaskReports />
+      ) : (
+        <>
 
       {/* Summary cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5 mb-6">
@@ -181,6 +209,8 @@ export default function Reports() {
           {/* Website Visitor Analytics */}
           <VisitorAnalyticsCard />
         </div>
+      )}
+        </>
       )}
     </div>
   );

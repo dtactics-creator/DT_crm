@@ -4,7 +4,7 @@ import Field from '../ui/Field';
 import Input from '../ui/Input';
 import Textarea from '../ui/Textarea';
 import Button from '../ui/Button';
-import { SearchableSelect } from '../ui/SearchableSelect';
+import { SearchableSelect, MultiSelect } from '../ui/SearchableSelect';
 import { toOptions } from '../../hooks/useMasters';
 import { useNextNo } from '../../hooks/useNextNo';
 import { collect, required, minLen, maxLen } from '../../lib/validators';
@@ -21,10 +21,14 @@ export interface TaskFormValues {
   description: string;
   module: string;
   assigned_employee_id: string;
+  assigned_employee_ids: string[];
   status: string;
   priority: string;
   start_date: string;
   due_date: string;
+  scheduled_date: string;
+  start_time: string;
+  end_time: string;
   estimated_hours: string;
   additional_notes: string;
   attachments: TaskAttachment[];
@@ -37,10 +41,14 @@ const empty: TaskFormValues = {
   description: '',
   module: '',
   assigned_employee_id: '',
+  assigned_employee_ids: [],
   status: 'assigned',
   priority: 'medium',
   start_date: '',
   due_date: '',
+  scheduled_date: '',
+  start_time: '',
+  end_time: '',
   estimated_hours: '',
   additional_notes: '',
   attachments: [],
@@ -101,10 +109,18 @@ export default function TaskForm({
           description: initial.description ?? '',
           module: initial.module ?? '',
           assigned_employee_id: initial.assigned_employee_id ?? '',
+          assigned_employee_ids: initial.assigned_employee_ids?.length
+            ? initial.assigned_employee_ids
+            : initial.assigned_employee_id
+              ? [initial.assigned_employee_id]
+              : [],
           status: initial.status || 'assigned',
           priority: initial.priority || 'medium',
           start_date: toDateInput(initial.start_date),
           due_date: toDateInput(initial.due_date),
+          scheduled_date: toDateInput(initial.scheduled_date),
+          start_time: initial.start_time ? initial.start_time.slice(0, 5) : '',
+          end_time: initial.end_time ? initial.end_time.slice(0, 5) : '',
           estimated_hours: String(initial.estimated_hours ?? ''),
           additional_notes: initial.additional_notes ?? '',
           attachments: Array.isArray(initial.attachments) ? initial.attachments : [],
@@ -247,13 +263,15 @@ export default function TaskForm({
                 />
               </Field>
 
-              <Field label="Assigned To">
-                <SearchableSelect
-                  value={v.assigned_employee_id}
-                  onChange={(val) => set('assigned_employee_id', val)}
+              <Field label="Assigned To (Team)">
+                <MultiSelect
+                  values={v.assigned_employee_ids}
+                  onChange={(vals) => {
+                    set('assigned_employee_ids', vals);
+                    set('assigned_employee_id', vals[0] || '');
+                  }}
                   options={empOpts}
-                  placeholder="Select Team Member"
-                  clearable
+                  placeholder="Select Team Members"
                 />
               </Field>
 
@@ -305,6 +323,24 @@ export default function TaskForm({
                 value={v.estimated_hours}
                 onChange={(e) => set('estimated_hours', e.target.value)}
                 placeholder="e.g. 16"
+              />
+            </Field>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 pt-4 border-t border-app/60">
+            <Field label="Start Time">
+              <Input
+                type="time"
+                value={v.start_time}
+                onChange={(e) => set('start_time', e.target.value)}
+              />
+            </Field>
+
+            <Field label="End Time">
+              <Input
+                type="time"
+                value={v.end_time}
+                onChange={(e) => set('end_time', e.target.value)}
               />
             </Field>
           </div>

@@ -49,6 +49,7 @@ export function useNotifications() {
     };
 
     fetchNotifications();
+    fetch('/api/task-reminders').catch(() => {});
 
     const channel = supabase
       .channel(`notifications-${userId}`)

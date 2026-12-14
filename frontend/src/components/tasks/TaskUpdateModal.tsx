@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import Modal from '../ui/Modal';
 import Field from '../ui/Field';
+import Input from '../ui/Input';
 import Textarea from '../ui/Textarea';
 import Button from '../ui/Button';
 import { SearchableSelect } from '../ui/SearchableSelect';
 import { toOptions } from '../../hooks/useMasters';
+import { useCreateTaskTimeLog } from '../../hooks/useTasks';
 import type { Task, MasterItem } from '../../types';
 
 export default function TaskUpdateModal({
@@ -24,24 +26,40 @@ export default function TaskUpdateModal({
 }) {
   const [note, setNote] = useState('');
   const [status, setStatus] = useState('');
+  const [logDate, setLogDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [startTime, setStartTime] = useState('');
+  const [endTime, setEndTime] = useState('');
   const [error, setError] = useState('');
 
+  const createTimeLog = useCreateTaskTimeLog();
   const statusOpts = toOptions(masters, 'task_status');
 
   useEffect(() => {
     if (open && task) {
       setNote('');
       setStatus(task.status);
+      setLogDate(new Date().toISOString().slice(0, 10));
+      setStartTime('');
+      setEndTime('');
       setError('');
     }
   }, [open, task]);
 
   if (!task) return null;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!note.trim()) {
       setError('Please provide a work update description.');
       return;
+    }
+    if (startTime && endTime) {
+      await createTimeLog.mutateAsync({
+        task_id: task.id,
+        log_date: logDate,
+        start_time: startTime,
+        end_time: endTime,
+        notes: note.trim(),
+      });
     }
     onSubmit({
       task_id: task.id,
@@ -93,6 +111,23 @@ export default function TaskUpdateModal({
             placeholder="Select Status"
           />
         </Field>
+
+        <div className="pt-2 border-t border-app/60">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-subtle-fg mb-2.5">
+            Log Time Spent (optional)
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <Field label="Date">
+              <Input type="date" value={logDate} onChange={(e) => setLogDate(e.target.value)} />
+            </Field>
+            <Field label="Start Time">
+              <Input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+            </Field>
+            <Field label="End Time">
+              <Input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+            </Field>
+          </div>
+        </div>
       </div>
     </Modal>
   );

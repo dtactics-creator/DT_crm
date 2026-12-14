@@ -204,13 +204,71 @@ export interface Task extends AuditFields {
   priority: string;
   start_date: string | null;
   due_date: string | null;
+  scheduled_date?: string | null;
+  start_time?: string | null;
+  end_time?: string | null;
   estimated_hours: number;
+  logged_hours?: number;
   completed_at: string | null;
   attachments: TaskAttachment[];
   additional_notes: string | null;
   assigned_employee?: Employee | null;
+  assigned_employee_ids?: string[];
+  assigned_employees?: Employee[];
   project?: Partial<Project> | null;
   updates?: TaskUpdate[];
+}
+
+export interface TaskTimeLog {
+  id: string;
+  task_id: string;
+  employee_id: string | null;
+  log_date: string;
+  start_time: string | null;
+  end_time: string | null;
+  hours: number;
+  notes: string | null;
+  created_at: string;
+  employee?: Employee | null;
+}
+
+export interface TaskReportData {
+  summary: {
+    scheduledHours: number;
+    estimatedHours: number;
+    loggedHours: number;
+    utilizationRate: number;
+  };
+  employeeUtilization: Array<{
+    employee_id: string;
+    employee_name: string;
+    scheduledHours: number;
+    estimatedHours: number;
+    loggedHours: number;
+    utilizationRate: number;
+  }>;
+  projectVariance: Array<{
+    project_id: string;
+    project_name: string;
+    taskCount: number;
+    estimatedHours: number;
+    loggedHours: number;
+    variance: number;
+  }>;
+  taskVariance: Array<{
+    task_id: string;
+    task_no: string | null;
+    title: string;
+    project_name: string;
+    employee_name: string;
+    scheduled_date: string | null;
+    start_time: string | null;
+    end_time: string | null;
+    estimatedHours: number;
+    loggedHours: number;
+    variance: number;
+    status: string;
+  }>;
 }
 
 export interface DashboardStats {
